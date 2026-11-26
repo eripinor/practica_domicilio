@@ -38,13 +38,19 @@ Se han realizado consultas SQL para obtener:
 
 ## Hallazgos
 
-- **Rayo** es la plataforma que más pedidos aporta, con 607 pedidos entregados y 13.130,80 € facturados, aunque su neto medio por pedido (15,14 €) es el más bajo de las tres.
-- **Chamberí** es el barrio con mayor demanda, con 548 pedidos, un tiempo medio de entrega de 25,82 minutos y una valoración media de 4,70.
-- Los **días de lluvia** se registran una media de 29,69 pedidos frente a 16,56 en los días sin lluvia, mientras que Rayo presenta el mayor porcentaje de cancelaciones (7,04 %).
+- **Rayo** es la plataforma que más pedidos aporta, con 607 pedidos entregados y 13.130,80 € facturados, aunque su neto medio por pedido (15,14 €) es el más bajo y presenta el mayor porcentaje de cancelaciones (7,04 %).
+- **Lavapiés** es el barrio que más necesita mejorar, con un tiempo medio de entrega de 43,16 minutos y una valoración media de 3,19, los peores resultados de los cinco barrios.
+- Los **días de lluvia** se registran una media de 29,69 pedidos frente a 16,56 en los días sin lluvia, lo que muestra un aumento de la demanda cuando llueve.
 
-### Recomendación
+## Recomendación
 
-Mantendría Rayo por su volumen de pedidos, priorizaría los repartos en Chamberí y revisaría los tiempos de entrega y las cancelaciones de Rayo, además de analizar cómo aprovechar el aumento de demanda en los días lluviosos.
+Mantendría **Rayo** por su volumen de pedidos, aunque revisaría sus cancelaciones, ya que presenta el porcentaje más alto. 
+
+La principal mejora del servicio debería centrarse en **Lavapiés:** investigaría por qué las entregas tardan una media de 43,16 minutos y por qué la valoración es de solo 3,19, para identificar qué está fallando y cómo mejorar los repartos. 
+
+Mantendría **Chamberí** como referencia de buen funcionamiento, ya que tiene los mejores resultados en tiempo y valoración. 
+
+Además, estudiaría cómo reforzar la capacidad del bar en los **días de lluvia**, cuando aumenta la demanda.
 
 ### App
 

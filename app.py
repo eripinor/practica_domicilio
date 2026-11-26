@@ -1,4 +1,5 @@
-# Para ver la app, en la terminal escribir: streamlit run app.py
+# Para ver la app, en la terminal escribir: streamlit run app.py y si no funciona: .\.venv\Scripts\python.exe -m streamlit run .\app.py
+
 
 # ==========================================================
 # PASO 1. LA PÁGINA
@@ -9,13 +10,7 @@ import streamlit as st
 import pandas as pd
 
 # Configurar la página
-st.set_page_config(
-    page_title="La Consulta a domicilio", 
-    page_icon="🛵", 
-    layout="wide")
-
-# page_title: nombre que aparece en la pestaña del navegador
-# layout="wide": aprovecha todo el ancho de la pantalla
+st.set_page_config(page_title="La Consulta a domicilio", layout="wide")
 
 # Mostrar el título de la aplicación
 st.title("La Consulta a domicilio")
@@ -23,7 +18,6 @@ st.title("La Consulta a domicilio")
 # Explicar el contenido de la aplicación
 st.write("Panel de análisis de los pedidos del bar La Consulta. Los datos incluyen pedidos, plataformas, barrios, tiempos de entrega, valoraciones y condiciones meteorológicas.")
 
-# st.write(): muestra texto en la aplicación
 st.write("El periodo analizado va del 1 de septiembre al 15 de noviembre de 2026.")
 
 
@@ -35,7 +29,6 @@ st.write("El periodo analizado va del 1 de septiembre al 15 de noviembre de 2026
 @st.cache_data
 def cargar_pedidos():
     return pd.read_csv("datos/pedidos_limpios.csv")
-
 # @st.cache_data: guarda en caché los datos para evitar cargarlos innecesariamente
 # pd.read_csv(): lee un archivo CSV y lo convierte en un DataFrame
 
@@ -63,7 +56,6 @@ with st.sidebar:
 
     # Crear las opciones para la plataforma
     plataformas = ["Todas"] + sorted(pedidos["plataforma"].unique().tolist())
-
     # unique(): obtiene los valores únicos de una columna
     # tolist(): convierte los valores en una lista
     # sorted(): ordena los elementos alfabéticamente
@@ -124,11 +116,9 @@ if filtrados.empty:
 
     # Mostrar un aviso si no hay resultados
     st.warning("No hay pedidos que coincidan con los filtros seleccionados.")
-    # st.warning(): muestra un aviso
 
     # Detener la ejecución de la aplicación
     st.stop()
-    # st.stop(): detiene la ejecución de Streamlit
 
 
 # ==========================================================
@@ -137,16 +127,19 @@ if filtrados.empty:
 
 # Crear tres columnas para las métricas
 col1, col2, col3 = st.columns(3)
-# st.columns(): distribuye los elementos horizontalmente
 
 # Mostrar el número de pedidos
 col1.metric("Pedidos", len(filtrados))
-# len(): cuenta el número de filas
 
-# Mostrar el neto total del bar
-col2.metric("Neto para el bar", f"{filtrados['neto'].sum():,.2f} €")
-# sum(): suma los valores de la columna neto
-# :.2f: muestra dos decimales
+# Calcular el neto total del bar
+neto_total = filtrados["neto"].sum()
+
+# Adaptar el formato numérico al sistema español
+neto_formateado = f"{neto_total:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+# replace(): sustituye los separadores para mostrar miles con punto y decimales con coma
+
+# Mostrar el neto total
+col2.metric("Neto para el bar", f"{neto_formateado} €")
 
 # Mostrar el tiempo medio de entrega
 col3.metric("Tiempo medio", f"{filtrados['minutos'].mean():.2f} min")
@@ -158,9 +151,8 @@ col3.metric("Tiempo medio", f"{filtrados['minutos'].mean():.2f} min")
 # PASO 7. LAS PESTAÑAS
 # ==========================================================
 
-# Crear las pestañas de la aplicación
-tab1, tab2, tab3 = st.tabs(["Pedidos", "Gráficos", "Platos"])
-# st.tabs(): organiza el contenido en diferentes pestañas
+# Crear las cuatro pestañas de la aplicación
+tab1, tab2, tab3, tab4 = st.tabs(["Pedidos", "Gráficos", "Platos", "¿Cuánto tardará tu pedido?"])
 
 
 # ----------------------------------------------------------
@@ -220,13 +212,14 @@ with tab3:
     # Mostrar el título
     st.subheader("Los platos más pedidos")
 
-    # Ordenar los platos por unidades vendidas
-    platos_ordenados = platos.sort_values("unidades_vendidas", ascending=False)
+    # Excluir las bebidas y ordenar los platos por unidades vendidas
+    platos_sin_bebidas = platos[platos["categoria"] != "bebidas"].sort_values("unidades_vendidas", ascending=False)
+    # Filtrar primero evita que las bebidas entren en la clasificación
     # sort_values(): ordena los datos por una columna
     # ascending=False: ordena de mayor a menor
 
     # Seleccionar los 10 platos más pedidos
-    top_10_platos = platos_ordenados.head(10)
+    top_10_platos = platos_sin_bebidas.head(10)
     # head(10): selecciona las 10 primeras filas
 
     # Mostrar la tabla de los 10 platos más pedidos
@@ -242,9 +235,6 @@ with tab3:
 # ==========================================================
 # PASO 8. UNA PREGUNTA PARA EL USUARIO
 # ==========================================================
-
-# Crear una pestaña para la pregunta del usuario
-tab4 = st.tabs(["¿Cuánto tardará tu pedido?"])[0]
 
 with tab4:
 
@@ -264,7 +254,7 @@ with tab4:
 
     # Buscar los datos correspondientes al barrio y a la lluvia
     datos_estimacion = pedidos[(pedidos["barrio"] == barrio_estimacion) & (pedidos["llueve"] == lluvia_estimacion) & (pedidos["estado"] == "entregado")]
-    # & combina las condiciones de búsqueda
+    # &: combina las condiciones de búsqueda
 
     # Comprobar si existen datos con tiempos de entrega válidos
     tiempos_validos = datos_estimacion["minutos"].dropna()
@@ -277,8 +267,6 @@ with tab4:
 
         # Mostrar la estimación
         st.write(f"Según los datos históricos, en {barrio_estimacion} el tiempo medio de entrega es de {tiempo_estimado:.2f} minutos {'cuando llueve' if lluvia_estimacion else 'cuando no llueve'}.")
-        # mean(): calcula el tiempo medio de entrega
-        # La expresión condicional diferencia entre lluvia y ausencia de lluvia
 
     else:
 
